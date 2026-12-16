@@ -2875,18 +2875,14 @@ async function descargarDesdeDatadis() {
 
             totalKwhEl.textContent = `${totalKwh.toLocaleString('es-ES', {minimumFractionDigits: 2, maximumFractionDigits: 2})} kWh`;
             
-            totalCostEl.innerHTML = `
-                ${grandTotalActive.toLocaleString('es-ES', {minimumFractionDigits: 2, maximumFractionDigits: 2})} €
-                <span class="text-xs text-blue-600 font-bold block mt-1">
-                    [Factura: ${activeGrandTotalSimulated.toLocaleString('es-ES', {minimumFractionDigits: 2, maximumFractionDigits: 2})} €]
-                </span>
-                <span class="text-[10px] text-gray-500 block font-normal mt-2 leading-tight text-left space-y-0.5">
-                    • Energía: ${totalCost.toLocaleString('es-ES', {minimumFractionDigits: 2, maximumFractionDigits: 2})} €<br>
-                    • Potencia: ${activePowerCost.toLocaleString('es-ES', {minimumFractionDigits: 2, maximumFractionDigits: 2})} €<br>
-                    • Media: ${activeAvgDailySimple.toLocaleString('es-ES', {minimumFractionDigits: 2, maximumFractionDigits: 2})} €/día<br>
-                    • Media Fra.: ${activeAvgDailySimulated.toLocaleString('es-ES', {minimumFractionDigits: 2, maximumFractionDigits: 2})} €/día
-                </span>
-            `;
+            // Misma cifra que la factura comparativa: total factura de la tarifa
+            // activa, con energía y potencia netas (descuentos ya aplicados)
+            window.updateCostCard(
+                activeGrandTotalSimulated,
+                (mode === 'pvpc') ? totalCostPvpcNeto : totalCostManualNeto,
+                (mode === 'pvpc') ? totalPowerCostPvpcNeto : totalPowerCostManualNeto,
+                numDays
+            );
 
             const firstDate = sortedDates[0];
             const lastDate = sortedDates[sortedDates.length - 1];
@@ -7411,6 +7407,27 @@ window.currentAvgPrices = {
 };
 window.analyzedDays = 30; // Valor por defecto si no hay CSV
 
+// Tarjeta COSTE TOTAL: se pinta siempre desde el mismo cálculo que la factura
+// comparativa (total factura con margen, ajustes, impuesto eléctrico, alquiler
+// de contador e IVA; energía y potencia netas, ya con sus descuentos), para que
+// el resumen y la comparativa den exactamente lo mismo.
+window.updateCostCard = function(totalFactura, energiaNeta, potenciaNeta, numDays) {
+    const el = document.getElementById('totalCost');
+    if (!el) return;
+    const fmt = (v) => v.toLocaleString('es-ES', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+    const resto = totalFactura - energiaNeta - potenciaNeta;
+    const mediaDia = numDays > 0 ? (totalFactura / numDays) : 0;
+    el.innerHTML = `
+        ${fmt(totalFactura)} €
+        <span class="text-[10px] text-gray-500 block font-normal mt-2 leading-tight text-left space-y-0.5">
+            • Energía (neta): ${fmt(energiaNeta)} €<br>
+            • Potencia (neta): ${fmt(potenciaNeta)} €<br>
+            • Resto (margen, impuestos y alquiler): ${fmt(resto)} €<br>
+            • Media: ${fmt(mediaDia)} €/día
+        </span>
+    `;
+};
+
 window.recalcTime = function() {
     const p1 = parseFloat(document.getElementById('input-time-p1').value) || 0;
     const p2 = parseFloat(document.getElementById('input-time-p2').value) || 0;
@@ -7611,6 +7628,14 @@ function calculateProfileAggregated(prof, kwhP1, kwhP2, kwhP3, numDays, p1Kw, p2
     const ivaManualVal = actCalc.ivaVal;
     const grandTotalManualSimulated = actCalc.grandTotal;
     const avgKwhPriceManualSimulated = actCalc.avgKwhPrice;
+
+    // Tarjeta COSTE TOTAL sincronizada con esta misma comparativa
+    window.updateCostCard(
+        (mode === 'pvpc') ? grandTotalPvpcSimulated : grandTotalManualSimulated,
+        (mode === 'pvpc') ? totalCostPvpcNeto : totalCostManualNeto,
+        (mode === 'pvpc') ? totalPowerCostPvpcNeto : totalPowerCostManualNeto,
+        numDays
+    );
 
     // Diferencias
     const diffEnergy = totalCostPvpcNeto - totalCostManualNeto;
