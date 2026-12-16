@@ -7946,6 +7946,354 @@ function calculateProfileAggregated(prof, kwhP1, kwhP2, kwhP3, numDays, p1Kw, p2
 
 
     </script>
+<!-- ============================================================ -->
+<!-- CAPA UX (INDEXADA3): navegación rápida, guía de inicio en 3  -->
+<!-- pasos y modo simple/completo. Solo presentación: no cambia   -->
+<!-- ningún cálculo ni elimina ninguna opción de INDEXADA.HTML.   -->
+<!-- ============================================================ -->
+<style>
+  html { scroll-behavior: smooth; }
+  #todayPricesPanel, #cluster-config, #resultsSection, #comparisonBox,
+  #cluster-charts, #seccion-tarifa, #seccion-patron, #seccion-vehiculo {
+    scroll-margin-top: 92px;
+  }
+  #uxNav {
+    position: sticky; top: 0; z-index: 40;
+    background: rgba(255,255,255,.96); backdrop-filter: blur(6px);
+    border: 1px solid #dbeafe; border-radius: 14px;
+    box-shadow: 0 4px 18px rgba(30,64,175,.10);
+    padding: 8px; margin-bottom: 16px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  #uxNavLinks {
+    display: flex; gap: 4px; overflow-x: auto; flex: 1 1 auto;
+    scrollbar-width: none; -webkit-overflow-scrolling: touch;
+  }
+  #uxNavLinks::-webkit-scrollbar { display: none; }
+  .ux-nav-link {
+    white-space: nowrap; font-size: 12.5px; font-weight: 700;
+    color: #334155; background: #f1f5f9; border: 1px solid #e2e8f0;
+    padding: 7px 11px; border-radius: 999px; cursor: pointer;
+  }
+  .ux-nav-link:hover { background: #dbeafe; color: #1e3a8a; }
+  .ux-nav-link.ux-active { background: #2563eb; border-color: #2563eb; color: #fff; }
+  #uxModeBtn, #uxGuideBtn {
+    white-space: nowrap; font-size: 12.5px; font-weight: 800;
+    padding: 7px 11px; border-radius: 999px; cursor: pointer;
+  }
+  #uxModeBtn { background: #fef3c7; border: 1px solid #f59e0b; color: #92400e; }
+  #uxModeBtn:hover { background: #fde68a; }
+  #uxGuideBtn { background: #fff; border: 1px solid #cbd5e1; color: #475569; }
+  #uxGuideBtn:hover { background: #f1f5f9; }
+  .ux-nav-link:focus-visible, #uxModeBtn:focus-visible,
+  #uxGuideBtn:focus-visible, #uxTopBtn:focus-visible,
+  .ux-step button:focus-visible, #uxGuideClose:focus-visible {
+    outline: 3px solid #93c5fd; outline-offset: 2px;
+  }
+  #uxGuide {
+    background: linear-gradient(135deg, #eff6ff, #ecfdf5);
+    border: 1px solid #bfdbfe; border-radius: 16px;
+    padding: 16px; margin-bottom: 20px; position: relative;
+  }
+  #uxGuide h2 { font-size: 15px; font-weight: 800; color: #1e3a8a; margin-bottom: 4px; }
+  #uxGuide p.ux-guide-sub { font-size: 12.5px; color: #475569; margin-bottom: 12px; }
+  .ux-steps { display: grid; grid-template-columns: 1fr; gap: 10px; }
+  @media (min-width: 768px) { .ux-steps { grid-template-columns: repeat(3, 1fr); } }
+  .ux-step {
+    background: #fff; border: 1px solid #dbeafe; border-radius: 12px; padding: 12px;
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .ux-step .ux-step-num {
+    width: 26px; height: 26px; border-radius: 999px; background: #2563eb; color: #fff;
+    font-weight: 800; font-size: 13px; display: flex; align-items: center; justify-content: center;
+  }
+  .ux-step h3 { font-size: 13.5px; font-weight: 800; color: #0f172a; }
+  .ux-step p { font-size: 12px; color: #64748b; line-height: 1.45; flex: 1; }
+  .ux-step button {
+    align-self: flex-start; background: #2563eb; color: #fff; font-weight: 700;
+    font-size: 12.5px; padding: 7px 12px; border-radius: 8px; cursor: pointer; border: none;
+  }
+  .ux-step button:hover { background: #1d4ed8; }
+  #uxGuideClose {
+    position: absolute; top: 10px; right: 10px; width: 28px; height: 28px;
+    border-radius: 999px; border: 1px solid #cbd5e1; background: #fff;
+    color: #64748b; font-weight: 800; cursor: pointer; line-height: 1;
+  }
+  #uxGuideClose:hover { background: #f1f5f9; color: #0f172a; }
+  #uxTopBtn {
+    position: fixed; right: 16px; bottom: 16px; z-index: 45;
+    width: 44px; height: 44px; border-radius: 999px; border: none;
+    background: #2563eb; color: #fff; font-size: 18px; font-weight: 800;
+    box-shadow: 0 6px 20px rgba(37,99,235,.35); cursor: pointer;
+    opacity: 0; pointer-events: none; transition: opacity .2s ease;
+  }
+  #uxTopBtn.ux-show { opacity: 1; pointer-events: auto; }
+  #uxTopBtn:hover { background: #1d4ed8; }
+  /* Modo simple: oculta lo avanzado, sin eliminarlo */
+  body.ux-simple .ux-advanced { display: none !important; }
+  /* Sección avanzada revelada al navegar a ella desde la botonera o la guía */
+  body.ux-simple .ux-revealed { display: block !important; }
+  /* Destello breve para identificar la sección a la que se ha saltado */
+  .ux-flash { outline: 3px solid #2563eb; outline-offset: 3px; }
+  @media (max-width: 640px) {
+    #uxNav { padding: 6px; }
+    .ux-nav-link, #uxModeBtn, #uxGuideBtn { font-size: 11.5px; padding: 6px 9px; }
+    #todayPricesPanel, #cluster-config, #resultsSection, #comparisonBox,
+    #cluster-charts, #seccion-tarifa, #seccion-patron, #seccion-vehiculo {
+      scroll-margin-top: 80px;
+    }
+  }
+</style>
+<script>
+(function () {
+  'use strict';
+
+  // --- Ids estables para secciones que no los tenían (solo anclas) ---
+  var rateMode = document.getElementById('rateMode');
+  if (rateMode) {
+    var tarifaPanel = rateMode.closest('.grid');
+    if (tarifaPanel && !tarifaPanel.id) tarifaPanel.id = 'seccion-tarifa';
+  }
+  var bodyPattern = document.getElementById('body-pattern');
+  if (bodyPattern && bodyPattern.parentElement && !bodyPattern.parentElement.id) {
+    bodyPattern.parentElement.id = 'seccion-patron';
+  }
+  var bodyEv = document.getElementById('body-ev-summary');
+  if (bodyEv && bodyEv.parentElement && !bodyEv.parentElement.id) {
+    bodyEv.parentElement.id = 'seccion-vehiculo';
+  }
+
+  // --- Marcar secciones avanzadas para el modo simple (se ocultan, no se borran) ---
+  ['todayPricesPanel', 'cluster-charts', 'seccion-vehiculo'].forEach(function (id) {
+    var el = document.getElementById(id);
+    if (el) el.classList.add('ux-advanced');
+  });
+  // En el patrón de consumo se mantiene visible la comparativa de facturas
+  if (bodyPattern) {
+    Array.prototype.forEach.call(bodyPattern.children, function (child) {
+      if (!child.querySelector || !child.querySelector('#comparisonBox')) {
+        if (child.id !== 'comparisonBox') child.classList.add('ux-advanced');
+      }
+    });
+  }
+  // Ajustes de detección de vehículo (umbrales) dentro del panel de tarifa
+  ['thresholdInput', 'subtractInput', 'dailyEvThresholdInput'].forEach(function (id) {
+    var input = document.getElementById(id);
+    if (input && input.parentElement) input.parentElement.classList.add('ux-advanced');
+  });
+
+  // Asegura que la sección destino esté abierta (no ocultada) antes de saltar a ella:
+  // despliega cuerpos plegados, activa la pestaña que la contiene y la revela si el
+  // modo simple la tenía oculta. Sin esto, al estar las secciones muy próximas,
+  // el salto aterrizaba junto a una sección cerrada y generaba confusión.
+  function ensureOpen(el) {
+    var node = el;
+    while (node && node !== document.body) {
+      if (node.classList) {
+        // Revelar si el modo simple lo oculta
+        if (node.classList.contains('ux-advanced')) node.classList.add('ux-revealed');
+        // Desplegar si está plegado/oculto (salvo resultados aún sin datos:
+        // resultsSection lo muestra el propio motor al cargar lecturas)
+        if (node.classList.contains('hidden') && node.id !== 'resultsSection') {
+          node.classList.remove('hidden');
+          if (node.id) {
+            // Sincronizar el botón de plegado y el estado guardado
+            var btn = document.querySelector('.section-collapse-btn[data-target="' + node.id + '"]');
+            if (btn) {
+              btn.innerHTML = '▼';
+              btn.title = 'Plegar sección';
+              btn.classList.remove('bg-gray-200', 'text-gray-700');
+            }
+            if (window.collapsedSections) {
+              window.collapsedSections[node.id] = false;
+              try { localStorage.setItem('analizador_collapsed_sections_v3', JSON.stringify(window.collapsedSections)); } catch (e) { /* sin persistencia */ }
+            }
+            // Si es una pestaña, activarla en su grupo para que quede seleccionada
+            if (node.classList.contains('tab-pane') && typeof window.switchTab === 'function') {
+              var cluster = node.closest('[id^="cluster-"]');
+              if (cluster) {
+                try { window.switchTab(cluster.id, node.id); } catch (e) { /* solo desplegar */ }
+              }
+            }
+          }
+        }
+      }
+      node = node.parentElement;
+    }
+    // También revelar los bloques avanzados que contiene la propia sección
+    el.querySelectorAll('.ux-advanced').forEach(function (child) {
+      child.classList.add('ux-revealed');
+    });
+  }
+
+  function flash(el) {
+    el.classList.add('ux-flash');
+    setTimeout(function () { el.classList.remove('ux-flash'); }, 1800);
+  }
+
+  function goTo(id) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    // Resultados/comparativa aún sin datos cargados: llevar a cargar datos,
+    // que es el paso que falta, en vez de saltar a una sección vacía oculta
+    var results = document.getElementById('resultsSection');
+    if (results && results.classList.contains('hidden') && results.contains(el)) {
+      goToDatadis();
+      return;
+    }
+    ensureOpen(el);
+    // Esperar un instante a que el despliegue recalcule el layout antes de saltar
+    requestAnimationFrame(function () {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      flash(el);
+    });
+  }
+  function goToDatadis() {
+    goTo('cluster-config');
+    if (typeof window.switchTab === 'function') {
+      try { window.switchTab('cluster-config', 'tab-datadis'); } catch (e) { /* sin pestañas: solo scroll */ }
+    }
+  }
+
+  // --- Barra de navegación rápida + interruptor de modo ---
+  var container = document.querySelector('.container');
+  if (!container) return;
+
+  var nav = document.createElement('nav');
+  nav.id = 'uxNav';
+  nav.setAttribute('aria-label', 'Navegación rápida por secciones');
+  nav.innerHTML =
+    '<div id="uxNavLinks">' +
+      '<button type="button" class="ux-nav-link" data-ux-target="cluster-config">1 · Cargar datos</button>' +
+      '<button type="button" class="ux-nav-link" data-ux-target="seccion-tarifa">2 · Tu tarifa</button>' +
+      '<button type="button" class="ux-nav-link" data-ux-target="resultsSection">Resultados</button>' +
+      '<button type="button" class="ux-nav-link" data-ux-target="comparisonBox">Comparativa de facturas</button>' +
+      '<button type="button" class="ux-nav-link ux-advanced" data-ux-target="cluster-charts">Calendario y gráficas</button>' +
+      '<button type="button" class="ux-nav-link ux-advanced" data-ux-target="seccion-vehiculo">Vehículo</button>' +
+      '<button type="button" class="ux-nav-link ux-advanced" data-ux-target="todayPricesPanel">Precios de hoy</button>' +
+    '</div>' +
+    '<button type="button" id="uxGuideBtn" title="Mostrar la guía de inicio en 3 pasos">Guía</button>' +
+    '<button type="button" id="uxModeBtn" title="Alternar entre ver solo lo esencial o todas las opciones"></button>';
+
+  // --- Guía de inicio en 3 pasos ---
+  var guide = document.createElement('section');
+  guide.id = 'uxGuide';
+  guide.setAttribute('aria-label', 'Guía de inicio en 3 pasos');
+  guide.innerHTML =
+    '<button type="button" id="uxGuideClose" aria-label="Cerrar la guía" title="Cerrar la guía">×</button>' +
+    '<h2>Empieza en 3 pasos</h2>' +
+    '<p class="ux-guide-sub">Todo se calcula en tu navegador: tus datos no salen de este dispositivo.</p>' +
+    '<div class="ux-steps">' +
+      '<div class="ux-step"><span class="ux-step-num">1</span>' +
+        '<h3>Carga tus datos</h3>' +
+        '<p>Descarga tus lecturas desde Datadis con tu usuario, o sube el CSV de tu distribuidora. Si pones el rango de fechas de tu factura, se calcula con los días comprendidos entre ambas lecturas.</p>' +
+        '<button type="button" id="uxStep1">Ir a cargar datos</button></div>' +
+      '<div class="ux-step"><span class="ux-step-num">2</span>' +
+        '<h3>Ajusta tu tarifa</h3>' +
+        '<p>Elige PVPC o tarifa manual por tramos y revisa precios y potencias contratadas en la configuración.</p>' +
+        '<button type="button" id="uxStep2">Ir a tu tarifa</button></div>' +
+      '<div class="ux-step"><span class="ux-step-num">3</span>' +
+        '<h3>Compara tu factura</h3>' +
+        '<p>Al cargar los datos verás el resumen y la comparativa completa de facturas: energía, potencia, impuestos y total a pagar.</p>' +
+        '<button type="button" id="uxStep3">Ver la comparativa</button></div>' +
+    '</div>';
+
+  var header = container.querySelector('header');
+  if (header && header.nextSibling) {
+    container.insertBefore(nav, header.nextSibling);
+    container.insertBefore(guide, nav.nextSibling);
+  } else {
+    container.insertBefore(guide, container.firstChild);
+    container.insertBefore(nav, container.firstChild);
+  }
+
+  // --- Botón volver arriba ---
+  var topBtn = document.createElement('button');
+  topBtn.type = 'button';
+  topBtn.id = 'uxTopBtn';
+  topBtn.textContent = '↑';
+  topBtn.title = 'Volver arriba';
+  topBtn.setAttribute('aria-label', 'Volver arriba');
+  document.body.appendChild(topBtn);
+  topBtn.addEventListener('click', function () {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+  window.addEventListener('scroll', function () {
+    topBtn.classList.toggle('ux-show', window.scrollY > 600);
+  }, { passive: true });
+
+  // --- Navegación ---
+  nav.querySelectorAll('.ux-nav-link').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var target = btn.getAttribute('data-ux-target');
+      if (target === 'cluster-config') { goToDatadis(); return; }
+      goTo(target);
+    });
+  });
+  document.getElementById('uxStep1').addEventListener('click', goToDatadis);
+  document.getElementById('uxStep2').addEventListener('click', function () { goTo('seccion-tarifa'); });
+  document.getElementById('uxStep3').addEventListener('click', function () { goTo('comparisonBox'); });
+
+  // Resaltar la sección visible en la barra
+  if ('IntersectionObserver' in window) {
+    var linksByTarget = {};
+    nav.querySelectorAll('.ux-nav-link').forEach(function (btn) {
+      linksByTarget[btn.getAttribute('data-ux-target')] = btn;
+    });
+    var observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          nav.querySelectorAll('.ux-nav-link.ux-active').forEach(function (b) {
+            b.classList.remove('ux-active');
+          });
+          var btn = linksByTarget[entry.target.id];
+          if (btn) btn.classList.add('ux-active');
+        }
+      });
+    }, { rootMargin: '-90px 0px -60% 0px' });
+    Object.keys(linksByTarget).forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) observer.observe(el);
+    });
+  }
+
+  // --- Guía: cierre recordado ---
+  var GUIDE_KEY = 'indexada3_guia_cerrada';
+  function setGuideVisible(visible) {
+    guide.style.display = visible ? '' : 'none';
+  }
+  try {
+    if (localStorage.getItem(GUIDE_KEY) === '1') setGuideVisible(false);
+  } catch (e) { /* localStorage no disponible: la guía se muestra */ }
+  document.getElementById('uxGuideClose').addEventListener('click', function () {
+    setGuideVisible(false);
+    try { localStorage.setItem(GUIDE_KEY, '1'); } catch (e) { /* sin persistencia */ }
+  });
+  document.getElementById('uxGuideBtn').addEventListener('click', function () {
+    setGuideVisible(true);
+    try { localStorage.removeItem(GUIDE_KEY); } catch (e) { /* sin persistencia */ }
+    guide.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    flash(guide);
+  });
+
+  // --- Modo simple / completo (por defecto completo, como hasta ahora) ---
+  var MODE_KEY = 'indexada3_modo';
+  var modeBtn = document.getElementById('uxModeBtn');
+  function applyMode(simple) {
+    document.body.classList.toggle('ux-simple', simple);
+    modeBtn.textContent = simple ? 'Modo simple · ver todo' : 'Modo completo · simplificar';
+    modeBtn.setAttribute('aria-pressed', simple ? 'true' : 'false');
+  }
+  var savedMode = null;
+  try { savedMode = localStorage.getItem(MODE_KEY); } catch (e) { /* sin persistencia */ }
+  applyMode(savedMode === 'simple');
+  modeBtn.addEventListener('click', function () {
+    var simple = !document.body.classList.contains('ux-simple');
+    applyMode(simple);
+    try { localStorage.setItem(MODE_KEY, simple ? 'simple' : 'completo'); } catch (e) { /* sin persistencia */ }
+  });
+})();
+</script>
 </body>
 </html>
                             
