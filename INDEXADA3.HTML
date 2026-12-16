@@ -197,6 +197,7 @@
                                 </div>
                             </div>
 
+                            <p class="text-[11px] text-gray-500 mt-2">Pon el rango tal como viene en la factura: las fechas de inicio y fin son las lecturas que delimitan el periodo, así que <strong>no se incluye el consumo de esos dos días</strong>; se calcula con los días comprendidos entre ambas fechas.</p>
                        <div class="flex flex-wrap items-center justify-between gap-2 mt-3 w-full">
                                 <div class="flex flex-wrap gap-2">
                                     <button id="datadisDirectBtn" type="button" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-1.5 px-4 rounded-md text-xs transition-colors">
@@ -242,6 +243,7 @@
                                 <label class="block text-xs font-medium text-gray-700 mb-1">Fecha Fin (YYYY-MM-DD)</label>
                                 <input type="date" id="filterEndDate" class="w-full px-3 py-2 border rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-purple-500">
                             </div>
+                        <p class="text-[11px] text-gray-500 mt-2 col-span-full">Rango tipo factura: si pones las fechas que vienen en la factura, <strong>no se incluye el consumo del día de inicio ni del de fin</strong> (son las lecturas que delimitan el periodo); se calcula con los días comprendidos entre ambas fechas.</p>
                             <div>
                                 <label class="block text-xs font-medium text-gray-700 mb-1">Hora Inicio (Opcional)</label>
                                 <select id="filterStartHour" class="w-full px-3 py-2 border rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-purple-500">
@@ -308,7 +310,8 @@
                     <!-- Solapa 3: Tarifa Manual y Potencias -->
                     <div id="tab-manual" class="tab-pane hidden">
                         <!-- 1. CONFIGURACIÓN DEL PERFIL ACTIVO -->
-                        <div class="mb-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 border-b pb-4">
+                  <!-- 1. CONFIGURACIÓN DEL PERFIL ACTIVO -->
+                        <div class="mb-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 border-b pb-4 items-end">
                             <div>
                                 <label class="block text-xs font-bold text-gray-700 mb-1">Perfil de Tarifa ACTIVA (1 de 6)</label>
                                 <select id="tariffProfileSelector" class="w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-green-500 font-bold text-gray-800 text-sm">
@@ -323,6 +326,13 @@
                             <div class="lg:col-span-3">
                                 <label class="block text-xs font-bold text-gray-700 mb-1">Nombre de la Tarifa de la Energía</label>
                                 <input type="text" id="tariffProfileName" class="w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-green-500 font-medium text-gray-800 text-sm" placeholder="Ej. Octopus 3 Precios, Tarifa Plana, etc.">
+                            </div>
+                            <div class="flex items-center h-[38px] bg-gray-50 border border-gray-200 rounded-md px-3">
+                                <label class="relative inline-flex items-center cursor-pointer select-none w-full">
+                                    <input type="checkbox" id="tariffProfileEnabled" checked class="sr-only peer">
+                                    <div class="w-8 h-4 bg-gray-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:bg-emerald-600"></div>
+                                    <span id="tariffProfileEnabledLabel" class="ml-2 text-xs font-bold text-emerald-800">Tarifa Activa</span>
+                                </label>
                             </div>
                         </div>
 
@@ -500,10 +510,16 @@
                                         Abre una oferta en la web de la CNMC, selecciona el texto de la pestaña <strong>Características</strong> con <kbd class="px-1 py-0.5 bg-white border rounded font-mono text-[10px]">Ctrl+A y Ctrl+C</kbd>, y luego pégalo aquí (Ctrl+V)  y pulsa "Procesar".
                                     </p>
                                 </div>
-                                <a href="https://comparador.cnmc.gob.es/" target="_blank" rel="noopener noreferrer" class="shrink-0 bg-blue-600 hover:bg-blue-700 text-white font-bold py-1.5 px-3.5 rounded-lg text-xs transition-colors flex items-center gap-1 shadow-xs">
-                                    <span>Abrir Comparador CNMC</span>
-                                    <span>↗</span>
-                                </a>
+                                <div class="flex flex-wrap items-center gap-2 shrink-0">
+                                    <a href="https://comparador.cnmc.gob.es/" target="_blank" rel="noopener noreferrer" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-1.5 px-3 rounded-lg text-xs transition-colors flex items-center gap-1 shadow-xs">
+                                        <span>Abrir CNMC</span>
+                                        <span>↗</span>
+                                    </a>
+                                    <a href="https://www.ocu.org/vivienda-y-energia/gas-luz/simulador" target="_blank" rel="noopener noreferrer" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-1.5 px-3 rounded-lg text-xs transition-colors flex items-center gap-1 shadow-xs">
+                                        <span>Comparador OCU</span>
+                                        <span>↗</span>
+                                    </a>
+                                </div>
                             </div>
 
                             <div class="space-y-3">
@@ -1109,18 +1125,19 @@
 
         <!-- Sección de Referidos y Utilidades -->
         <footer class="mt-16 border-t border-gray-200 pt-8 pb-4 text-center">
-            <div class="bg-gradient-to-r from-purple-950 to-indigo-950 text-white p-6 rounded-2xl shadow-lg max-w-4xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
+            <!-- Banner genérico de referido (cambia solo el enlace si cambias de compañía) -->
+            <div class="bg-gradient-to-r from-emerald-900 to-teal-900 text-white p-6 rounded-2xl shadow-lg max-w-4xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
                 <div class="text-left md:max-w-xl">
                     <h4 class="text-lg font-bold flex items-center gap-2">
-                        <span>¿Quieres ahorrar aún más en tu factura de la luz?</span> 🐙
+                        <span>⚡ REFERIDO PARA CONTRATAR SUMINISTRO ELÉCTRICO</span>
                     </h4>
-                    <p class="text-xs text-purple-200 mt-1.5 leading-relaxed">
-                        Si contratas tu tarifa de luz con <span class="font-semibold text-pink-400">Octopus Energy</span> usando nuestro enlace oficial de referidos, te llevarás <span class="font-bold text-white bg-pink-500 px-1.5 py-0.5 rounded text-[11px] whitespace-nowrap">50 € de regalo</span> directos como saldo de descuento para tus próximas facturas.
+                    <p class="text-xs text-emerald-100 mt-1.5 leading-relaxed">
+                        Contrata tu suministro de luz a través de nuestro enlace de referido y recibirás <span class="font-bold text-gray-900 bg-amber-400 px-1.5 py-0.5 rounded text-[11px] whitespace-nowrap">🎁 UN REGALO de BIENVENIDA</span>. Consulta las condiciones actuales en la web de la compañía.
                     </p>
                 </div>
                 <div class="w-full md:w-auto">
-                    <a href="https://share.octopusenergy.es/topaz-boar-888" target="_blank" rel="noopener noreferrer" class="inline-block w-full md:w-auto bg-pink-500 hover:bg-pink-600 text-white font-bold py-3 px-6 rounded-xl text-xs transition-all shadow-md hover:scale-[1.02] focus:outline-none focus:ring-2 focus:ring-pink-500 focus:ring-offset-2">
-                        Conseguir 50€ Gratis (consulte el importe exacto en la web)
+                    <a href="https://s.niba.es/7HpG/r?mgm=NIBA14085877" target="_blank" rel="noopener noreferrer" class="inline-block w-full md:w-auto bg-amber-400 hover:bg-amber-500 text-gray-900 font-bold py-3 px-6 rounded-xl text-xs transition-all shadow-md hover:scale-[1.02] focus:outline-none focus:ring-2 focus:ring-amber-400 focus:ring-offset-2">
+                        🎁 Conseguir mi regalo de bienvenida
                     </a>
                 </div>
             </div>
@@ -1153,6 +1170,9 @@
                 </a>
                 <a href="https://comparador.cnmc.gob.es/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 bg-gray-100 hover:bg-gray-200 text-gray-700 border border-gray-300 font-semibold py-2 px-4 rounded-xl text-xs transition-all shadow-xs focus:outline-none focus:ring-2 focus:ring-gray-400 focus:ring-offset-2">
                     <span>📋 BUSCAR TARIFAS CNMC</span>
+                </a>
+                <a href="https://www.ocu.org/vivienda-y-energia/gas-luz/simulador" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 bg-gray-100 hover:bg-gray-200 text-gray-700 border border-gray-300 font-semibold py-2 px-4 rounded-xl text-xs transition-all shadow-xs focus:outline-none focus:ring-2 focus:ring-gray-400 focus:ring-offset-2">
+                    <span>📋 COMPARADOR / SIMULADOR OCU</span>
                 </a>
                 <a href="https://www.comercializadoraregulada.es/regulada/luz/pvpc" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 bg-gray-100 hover:bg-gray-200 text-gray-700 border border-gray-300 font-semibold py-2 px-4 rounded-xl text-xs transition-all shadow-xs focus:outline-none focus:ring-2 focus:ring-gray-400 focus:ring-offset-2">
                     <span>📋 PVPC Comercializadora Regulada-Grupo Naturgy</span>
@@ -1551,6 +1571,7 @@ window.switchTab = function(clusterId, tabPaneId, save = true) {
         window.activeProfileIndex = 0;
         window.tariffProfiles = [
             {
+                enabled: true,
                 name: "Tarifa Manual 1",
                 pricePunta: 0.15000,
                 hoursPunta: "10,11,12,13,18,19,20,21",
@@ -1571,7 +1592,7 @@ window.switchTab = function(clusterId, tabPaneId, save = true) {
                 vatRateManual: 21
             },
             {
-                name: "Tarifa Manual 2",
+                 enabled: true,name: "Tarifa Manual 2",
                 pricePunta: 0.16000,
                 hoursPunta: "10,11,12,13,18,19,20,21",
                 priceLlano: 0.11000,
@@ -1591,7 +1612,7 @@ window.switchTab = function(clusterId, tabPaneId, save = true) {
                 vatRateManual: 21
             },
             {
-                name: "Tarifa Manual 3",
+                 enabled: true,name: "Tarifa Manual 3",
                 pricePunta: 0.17000,
                 hoursPunta: "10,11,12,13,18,19,20,21",
                 priceLlano: 0.12000,
@@ -1611,7 +1632,7 @@ window.switchTab = function(clusterId, tabPaneId, save = true) {
                 vatRateManual: 21
             },
             {
-                name: "Tarifa Manual 4",
+                 enabled: true,name: "Tarifa Manual 4",
                 pricePunta: 0.18000,
                 hoursPunta: "10,11,12,13,18,19,20,21",
                 priceLlano: 0.13000,
@@ -1631,7 +1652,7 @@ window.switchTab = function(clusterId, tabPaneId, save = true) {
                 vatRateManual: 21
             },
             {
-                name: "Tarifa Manual 5",
+                 enabled: true,name: "Tarifa Manual 5",
                 pricePunta: 0.19000,
                 hoursPunta: "10,11,12,13,18,19,20,21",
                 priceLlano: 0.14000,
@@ -1651,7 +1672,7 @@ window.switchTab = function(clusterId, tabPaneId, save = true) {
                 vatRateManual: 21
             },
             {
-                name: "Tarifa Manual 6",
+                 enabled: true,name: "Tarifa Manual 6",
                 pricePunta: 0.20000,
                 hoursPunta: "10,11,12,13,18,19,20,21",
                 priceLlano: 0.15000,
@@ -1866,6 +1887,15 @@ async function descargarDesdeDatadis() {
                 return;
             }
 
+            // Rango tipo factura: inicio y fin delimitan el periodo y no se incluyen;
+            // tiene que quedar al menos un día completo entre ambas fechas
+            const diffDias = (new Date(endDateStr) - new Date(startDateStr)) / 86400000;
+            if (!(diffDias >= 2)) {
+                statusEl.textContent = '⚠️ Entre la fecha de inicio y la de fin tiene que haber al menos un día completo (ambos días se excluyen, como en la factura).';
+                statusEl.className = 'text-xs mt-2 text-red-600 font-semibold';
+                return;
+            }
+
             statusEl.textContent = '⏳ Conectando con Datadis...';
             statusEl.className = 'text-xs mt-2 text-gray-600';
             exportBtn.classList.add('hidden');
@@ -1948,8 +1978,9 @@ async function descargarDesdeDatadis() {
                                 dmyDate = `${dStr}/${mStr}/${yStr}`;
                             }
 
-                            // Filtrar solo las lecturas que caen dentro del rango exacto del usuario
-                            if (isoDate >= startDateStr && isoDate <= endDateStr) {
+                            // Rango tipo factura: las fechas de inicio y fin son las lecturas que delimitan
+                            // el periodo, así que se excluyen ambos días y se coge el consumo comprendido entre ellas
+                            if (isoDate > startDateStr && isoDate < endDateStr) {
                                 let rawTime = String(item.time || item.hora || '1');
                                 let horaNum = parseInt(rawTime.split(':')[0], 10);
                                 if (isNaN(horaNum)) horaNum = (index % 24) + 1;
@@ -2286,8 +2317,10 @@ async function descargarDesdeDatadis() {
                     if (hasCustomCalendar) {
                         if (!window.calendarSelectedDates.has(item.fechaStr)) return false;
                     } else {
-                        if (startDateVal && item.fechaStr < startDateVal) return false;
-                        if (endDateVal && item.fechaStr > endDateVal) return false;
+                        // Rango tipo factura: inicio y fin son las lecturas que delimitan el periodo;
+                        // se excluyen ambos días y se calcula con el consumo comprendido entre ellos
+                        if (startDateVal && item.fechaStr <= startDateVal) return false;
+                        if (endDateVal && item.fechaStr >= endDateVal) return false;
                     }
 
                     if (startHourVal !== "" && endHourVal !== "") {
@@ -2842,18 +2875,14 @@ async function descargarDesdeDatadis() {
 
             totalKwhEl.textContent = `${totalKwh.toLocaleString('es-ES', {minimumFractionDigits: 2, maximumFractionDigits: 2})} kWh`;
             
-            totalCostEl.innerHTML = `
-                ${grandTotalActive.toLocaleString('es-ES', {minimumFractionDigits: 2, maximumFractionDigits: 2})} €
-                <span class="text-xs text-blue-600 font-bold block mt-1">
-                    [Factura: ${activeGrandTotalSimulated.toLocaleString('es-ES', {minimumFractionDigits: 2, maximumFractionDigits: 2})} €]
-                </span>
-                <span class="text-[10px] text-gray-500 block font-normal mt-2 leading-tight text-left space-y-0.5">
-                    • Energía: ${totalCost.toLocaleString('es-ES', {minimumFractionDigits: 2, maximumFractionDigits: 2})} €<br>
-                    • Potencia: ${activePowerCost.toLocaleString('es-ES', {minimumFractionDigits: 2, maximumFractionDigits: 2})} €<br>
-                    • Media: ${activeAvgDailySimple.toLocaleString('es-ES', {minimumFractionDigits: 2, maximumFractionDigits: 2})} €/día<br>
-                    • Media Fra.: ${activeAvgDailySimulated.toLocaleString('es-ES', {minimumFractionDigits: 2, maximumFractionDigits: 2})} €/día
-                </span>
-            `;
+            // Misma cifra que la factura comparativa: total factura de la tarifa
+            // activa, con energía y potencia netas (descuentos ya aplicados)
+            window.updateCostCard(
+                activeGrandTotalSimulated,
+                (mode === 'pvpc') ? totalCostPvpcNeto : totalCostManualNeto,
+                (mode === 'pvpc') ? totalPowerCostPvpcNeto : totalPowerCostManualNeto,
+                numDays
+            );
 
             const firstDate = sortedDates[0];
             const lastDate = sortedDates[sortedDates.length - 1];
@@ -3074,7 +3103,7 @@ async function descargarDesdeDatadis() {
                     if (hasCustomCalendar) {
                         isSelected = window.calendarSelectedDates.has(dateKey);
                     } else if (startVal || endVal) {
-                        isSelected = (startVal && dateKey === startVal) || (endVal && dateKey === endVal) || (startVal && endVal && dateKey >= startVal && dateKey <= endVal);
+                        isSelected = (!startVal || dateKey > startVal) && (!endVal || dateKey < endVal);
                     } else {
                         isSelected = true; 
                     }
@@ -3872,15 +3901,26 @@ function saveActiveProfileToMemory() {
                 retailerMarginManual: getVal('retailerMarginManual', 0.142),
                 electricityTaxManual: getVal('electricityTaxManual', 5.11),
                 meterRentalManual: getVal('meterRentalManual', 0.80),
-                vatRateManual: getVal('vatRateManual', 21)
+                vatRateManual: getVal('vatRateManual', 21),
+                enabled: document.getElementById('tariffProfileEnabled') ? document.getElementById('tariffProfileEnabled').checked : true,
             };
         }
 
-        function loadProfileFromMemory(index) {
+       function loadProfileFromMemory(index) {
             if (index < 0 || index >= 6) return;
             window.activeProfileIndex = index;
             const profile = window.tariffProfiles[index];
             if (!profile) return;
+
+            // Sincronizar interruptor de activación
+            const isEnabled = profile.enabled !== false;
+            const enabledCheckbox = document.getElementById('tariffProfileEnabled');
+            const enabledLabel = document.getElementById('tariffProfileEnabledLabel');
+            if (enabledCheckbox) enabledCheckbox.checked = isEnabled;
+            if (enabledLabel) {
+                enabledLabel.textContent = isEnabled ? 'Tarifa Activa' : 'Desactivada';
+                enabledLabel.className = isEnabled ? 'ml-2 text-xs font-bold text-emerald-800' : 'ml-2 text-xs font-bold text-gray-400';
+            }
             
             const setVal = (id, val, def) => {
                 const el = document.getElementById(id);
@@ -3913,22 +3953,25 @@ function saveActiveProfileToMemory() {
             if (sel) sel.value = index;
             updateProfileDropdownNames();
         }
-
        function updateProfileDropdownNames() {
             const selector = document.getElementById('tariffProfileSelector');
             if (!selector) return;
             for (let i = 0; i < 6; i++) {
                 const profile = window.tariffProfiles[i];
+                const isEn = profile.enabled !== false;
                 const name = profile.name || `Tarifa Manual ${i + 1}`;
-                selector.options[i].text = `Perfil ${i + 1}: ${name}`;
+                selector.options[i].text = `${isEn ? '✓' : '✗'} Perfil ${i + 1}: ${name} ${isEn ? '' : '(Desactivada)'}`;
             }
 
             const cnmcSel = document.getElementById('cnmcTargetProfile');
             if (cnmcSel) {
-                cnmcSel.options[0].text = `Perfil activo actual (${window.activeProfileIndex + 1}: ${window.tariffProfiles[window.activeProfileIndex]?.name || 'Manual'})`;
+                const actProf = window.tariffProfiles[window.activeProfileIndex];
+                const actEn = actProf?.enabled !== false;
+                cnmcSel.options[0].text = `Perfil actual (${actEn ? '✓' : '✗'} ${window.activeProfileIndex + 1}: ${actProf?.name || 'Manual'})`;
                 for (let i = 0; i < 6; i++) {
                     const prof = window.tariffProfiles[i];
-                    cnmcSel.options[i + 1].text = `Perfil ${i + 1}: ${prof.name || 'Manual ' + (i+1)}`;
+                    const isEn = prof.enabled !== false;
+                    cnmcSel.options[i + 1].text = `${isEn ? '✓' : '✗'} Perfil ${i + 1}: ${prof.name || 'Manual ' + (i+1)}`;
                 }
             }
         }
@@ -3951,6 +3994,20 @@ function saveActiveProfileToMemory() {
             saveActiveProfileToMemory();
             saveConfig();
         });
+
+        document.getElementById('tariffProfileEnabled')?.addEventListener('change', (e) => {
+            const isEnabled = e.target.checked;
+            const enabledLabel = document.getElementById('tariffProfileEnabledLabel');
+            if (enabledLabel) {
+                enabledLabel.textContent = isEnabled ? 'Tarifa Activa' : 'Desactivada';
+                enabledLabel.className = isEnabled ? 'ml-2 text-xs font-bold text-emerald-800' : 'ml-2 text-xs font-bold text-gray-400';
+            }
+            saveActiveProfileToMemory();
+            updateProfileDropdownNames();
+            saveConfig();
+            recalcInvoiceTable();
+        });
+        
 
         function saveConfig() {
             saveActiveProfileToMemory();
@@ -6831,145 +6888,144 @@ function renderDayConsumHourlyChart(dateStr) {
         window.parsedCnmcData = null;
 
 function parseCnmcOfferText(text) {
-            if (!text || typeof text !== 'string') return null;
+    if (!text || typeof text !== 'string') return null;
 
-            const cleanText = text.replace(/\r/g, '\n');
-            const result = {
-                name: "",
-                powerP1: null,
-                powerP2: null,
-                energyPunta: null,
-                energyLlano: null,
-                energyValle: null,
-                bonoSocialDaily: null
-            };
+    const cleanText = text.replace(/\r/g, '\n');
+    const result = {
+        name: "",
+        powerP1: null,
+        powerP2: null,
+        energyPunta: null,
+        energyLlano: null,
+        energyValle: null,
+        bonoSocialDaily: null
+    };
 
-            const parseNum = (str) => {
-                if (!str) return null;
-                const clean = str.trim().replace(/\.+$/, '').replace(',', '.');
-                const val = parseFloat(clean);
-                return isNaN(val) ? null : val;
-            };
+    const parseNum = (str) => {
+        if (!str) return null;
+        const clean = str.trim().replace(/\.+$/, '').replace(',', '.');
+        const val = parseFloat(clean);
+        return isNaN(val) ? null : val;
+    };
 
-            // DIVIDIMOS EL TEXTO EN DOS ZONAS USANDO "Descripción oferta" COMO FRONTERA
-            const splitMatch = cleanText.match(/Descripción\s+oferta/i);
-            let headerText = cleanText;
-            let offerBody = cleanText;
-
-            if (splitMatch && splitMatch.index !== undefined) {
-                headerText = cleanText.substring(0, splitMatch.index);
-                offerBody = cleanText.substring(splitMatch.index);
+    // 1. DETECCIÓN DEL NOMBRE DE LA OFERTA
+    const nameMatch = cleanText.match(/logoComercializadora\s*\n*([^\n\r]+)/i);
+    if (nameMatch && nameMatch[1]) {
+        result.name = nameMatch[1].replace(/Características.*$/i, '').trim();
+    } else {
+        const descMatch = cleanText.match(/Descripción\s+oferta\s*\n*([^\n\r]+)/i);
+        if (descMatch && descMatch[1]) {
+            result.name = descMatch[1].substring(0, 45).trim();
+        } else {
+            // Si es copiado de la OCU o texto libre, toma la primera línea que no sea de números o etiquetas
+            const lines = cleanText.split('\n').map(l => l.trim()).filter(Boolean);
+            const firstLine = lines.find(l => !/^(?:potencia|energ[ií]a|precio|p1|p2|p3)/i.test(l));
+            if (firstLine) {
+                result.name = firstLine.substring(0, 45).trim();
             }
-
-            // ==============================================================
-            // ZONA 1: CABECERA (Solo buscamos el nombre de la oferta/compañía)
-            // ==============================================================
-            const nameMatch = headerText.match(/logoComercializadora\s*\n*([^\n\r]+)/i);
-            if (nameMatch && nameMatch[1]) {
-                result.name = nameMatch[1].replace(/Características.*$/i, '').trim();
-            } else {
-                // Fallback por si no viene logoComercializadora
-                const altMatch = offerBody.match(/Descripción\s+oferta\s*\n*([^\n\r]+)/i);
-                if (altMatch && altMatch[1]) {
-                    result.name = altMatch[1].substring(0, 45).trim();
-                }
-            }
-
-            // ==============================================================
-            // ZONA 2: CUERPO DE LA OFERTA (Precios de Potencia, Energía y Bono)
-            // Aquí ya es IMPOSIBLE que se cuelen los kW/kWh del usuario
-            // ==============================================================
-
-            // 1. PRECIOS DE POTENCIA (P1 Punta y P2 Valle)
-            // Exigimos siempre el símbolo € para asegurar que es un precio monetario
-            const p1Regexes = [
-                /(?:Punta|P1|Periodo\s*1)[^\d\n]*[:=\s]+([\d.,]+)\s*€/i,
-                /Potencia[^\n]*?(?:P1|Punta|Periodo\s*1)[^\d\n]*[:=\s]+([\d.,]+)\s*€/i,
-                /P1\s*=\s*([\d.,]+)\s*€/i
-            ];
-            for (let rx of p1Regexes) {
-                const m = offerBody.match(rx);
-                if (m && m[1]) { result.powerP1 = parseNum(m[1]); break; }
-            }
-
-            const p2Regexes = [
-                /(?:Valle|P2|Periodo\s*2)[^\d\n]*[:=\s]+([\d.,]+)\s*€/i,
-                /Potencia[^\n]*?(?:P2|Valle|Periodo\s*2)[^\d\n]*[:=\s]+([\d.,]+)\s*€/i,
-                /P2\s*=\s*([\d.,]+)\s*€/i
-            ];
-            for (let rx of p2Regexes) {
-                const m = offerBody.match(rx);
-                if (m && m[1]) { result.powerP2 = parseNum(m[1]); break; }
-            }
-
-            // Si la compañía cobra la misma potencia en ambos tramos (potencia única)
-            if (result.powerP1 !== null && result.powerP2 === null) result.powerP2 = result.powerP1;
-            if (result.powerP2 !== null && result.powerP1 === null) result.powerP1 = result.powerP2;
-
-
-            // 2. PRECIOS DE ENERGÍA (Punta, Llano, Valle o Tarifa Plana)
-            // A) Detección de tramos múltiples (3 precios)
-            const ePuntaMatch = offerBody.match(/(?:Energ[ií]a\s*Punta|Punta|Periodo\s*1)[^\d\n]*[:=\s]+([\d.,]+)\s*€\/kwh/i);
-            const eLlanoMatch = offerBody.match(/(?:Energ[ií]a\s*Llano|Llano|Periodo\s*2)[^\d\n]*[:=\s]+([\d.,]+)\s*€\/kwh/i);
-            const eValleMatch = offerBody.match(/(?:Energ[ií]a\s*Valle|Valle|Periodo\s*3)[^\d\n]*[:=\s]+([\d.,]+)\s*€\/kwh/i);
-
-            if (ePuntaMatch) result.energyPunta = parseNum(ePuntaMatch[1]);
-            if (eLlanoMatch) result.energyLlano = parseNum(eLlanoMatch[1]);
-            if (eValleMatch) result.energyValle = parseNum(eValleMatch[1]);
-
-            // B) Detección de Tarifa Plana / Precio Único 24h
-            if (result.energyPunta === null && result.energyLlano === null && result.energyValle === null) {
-                let singlePrice = null;
-
-                // Prioridad 1: Precio con FNEE incluido si viene especificado
-                const fneeMatch = offerBody.match(/con\s+importe[^\n=:]*[=:\s]+([\d.,]+)\s*€\/kwh/i);
-                if (fneeMatch && fneeMatch[1]) {
-                    singlePrice = parseNum(fneeMatch[1]);
-                }
-
-                // Prioridad 2: Buscar "Término variable", "Término de energía", "Precio único", etc.
-                if (singlePrice === null) {
-                    const singlePatterns = [
-                        /(?:T[eé]rmino\s*variable|T[eé]rmino\s*de\s*energ[ií]a|Precio\s*[^\n]*?)[^\d\n]*?[:=\s]+([\d.,]+)\s*€\/kwh/i,
-                        /([\d.,]+)\s*€\/kwh/i
-                    ];
-                    for (let rx of singlePatterns) {
-                        const m = offerBody.match(rx);
-                        if (m && m[1]) { singlePrice = parseNum(m[1]); break; }
-                    }
-                }
-
-                if (singlePrice !== null) {
-                    result.energyPunta = singlePrice;
-                    result.energyLlano = singlePrice;
-                    result.energyValle = singlePrice;
-                }
-            }
-
-
-            // 3. BONO SOCIAL (Márgenes fijos)
-            if (/No\s+se\s+facturar[aá][^\n]*Bono\s*Social/i.test(offerBody) ||
-                /Bono\s*Social[^\n]*incluido/i.test(offerBody)) {
-                result.bonoSocialDaily = 0.00;
-            } else {
-                const bonoDayMatch = offerBody.match(/bono\s*social[^\n\d]*?([\d.,]+)\s*€\/d[ií]a/i)
-                                  || offerBody.match(/([\d.,]+)\s*€\/d[ií]a/i);
-                const bonoCupsMatch = offerBody.match(/bono\s*social[^\n\d]*[a-z\s]*?([\d.,]+)\s*€\/(?:CUPS|a[ñn]o)/i);
-                const bonoMonthMatch = offerBody.match(/bono\s*social[^\n\d]*[a-z\s]*?([\d.,]+)\s*€\/mes/i);
-
-                if (bonoDayMatch && bonoDayMatch[1]) {
-                    result.bonoSocialDaily = parseNum(bonoDayMatch[1]);
-                } else if (bonoCupsMatch && bonoCupsMatch[1]) {
-                    const bYear = parseNum(bonoCupsMatch[1]);
-                    if (bYear !== null) result.bonoSocialDaily = parseFloat((bYear / 365).toFixed(4));
-                } else if (bonoMonthMatch && bonoMonthMatch[1]) {
-                    const bMonth = parseNum(bonoMonthMatch[1]);
-                    if (bMonth !== null) result.bonoSocialDaily = parseFloat((bMonth / 30).toFixed(4));
-                }
-            }
-
-            return result;
         }
+    }
+
+    // 2. DETECCIÓN DE POTENCIA (FORMATO OCU + CNMC)
+    // Formato OCU típico: "Potencia: P1/P2: 48.55. P3: 21.9 (€/kW/año)"
+    const ocuPowerP1P2 = cleanText.match(/P1\/P2[^\d\n]*[:=\s]+([\d.,]+)/i);
+    const ocuPowerP3 = cleanText.match(/(?:Potencia[^\n]*?)?P3[^\d\n]*[:=\s]+([\d.,]+)/i);
+
+    if (ocuPowerP1P2 && ocuPowerP1P2[1]) {
+        result.powerP1 = parseNum(ocuPowerP1P2[1]);
+        if (ocuPowerP3 && ocuPowerP3[1]) {
+            // En 2.0TD la potencia Valle es P2 (la OCU a menudo la etiqueta como P3)
+            result.powerP2 = parseNum(ocuPowerP3[1]);
+        } else {
+            result.powerP2 = result.powerP1;
+        }
+    }
+
+    // Si no es el formato P1/P2 de la OCU, buscar formatos convencionales (Punta/Valle o P1/P2)
+    if (result.powerP1 === null) {
+        const p1Regexes = [
+            /(?:Potencia[^\n]*?)?(?:Punta|P1|Periodo\s*1)[^\d\n]*[:=\s]+([\d.,]+)(?:\s*€)?/i,
+            /P1\s*=\s*([\d.,]+)/i
+        ];
+        for (let rx of p1Regexes) {
+            const m = cleanText.match(rx);
+            if (m && m[1]) { result.powerP1 = parseNum(m[1]); break; }
+        }
+    }
+
+    if (result.powerP2 === null) {
+        const p2Regexes = [
+            /(?:Potencia[^\n]*?)?(?:Valle|P2|Periodo\s*2)[^\d\n]*[:=\s]+([\d.,]+)(?:\s*€)?/i,
+            /P2\s*=\s*([\d.,]+)/i
+        ];
+        for (let rx of p2Regexes) {
+            const m = cleanText.match(rx);
+            if (m && m[1]) { result.powerP2 = parseNum(m[1]); break; }
+        }
+    }
+
+    // Potencia única si solo se especificó un tramo
+    if (result.powerP1 !== null && result.powerP2 === null) result.powerP2 = result.powerP1;
+    if (result.powerP2 !== null && result.powerP1 === null) result.powerP1 = result.powerP2;
+
+
+    // 3. DETECCIÓN DE ENERGÍA (FORMATO OCU + CNMC)
+    // OCU: "Energía: P1: 0.179 €/kWh, P2: 0.109 €/kWh, P3: 0.079 €/kWh"
+    const ePuntaMatch = cleanText.match(/(?:Energ[ií]a[^\n]*?)?(?:P1|Punta|Periodo\s*1)[^\d\n]*[:=\s]+([\d.,]+)\s*€\/kwh/i)
+                     || cleanText.match(/(?:Energ[ií]a[^\n]*?)?(?:P1|Punta)[^\d\n]*[:=\s]+([\d.,]+)/i);
+
+    const eLlanoMatch = cleanText.match(/(?:Energ[ií]a[^\n]*?)?(?:P2|Llano|Periodo\s*2)[^\d\n]*[:=\s]+([\d.,]+)\s*€\/kwh/i)
+                     || cleanText.match(/(?:Energ[ií]a[^\n]*?)?(?:P2|Llano)[^\d\n]*[:=\s]+([\d.,]+)/i);
+
+    const eValleMatch = cleanText.match(/(?:Energ[ií]a[^\n]*?)?(?:P3|Valle|Periodo\s*3)[^\d\n]*[:=\s]+([\d.,]+)\s*€\/kwh/i)
+                     || cleanText.match(/(?:Energ[ií]a[^\n]*?)?(?:P3|Valle)[^\d\n]*[:=\s]+([\d.,]+)/i);
+
+    if (ePuntaMatch && ePuntaMatch[1]) result.energyPunta = parseNum(ePuntaMatch[1]);
+    if (eLlanoMatch && eLlanoMatch[1]) result.energyLlano = parseNum(eLlanoMatch[1]);
+    if (eValleMatch && eValleMatch[1]) result.energyValle = parseNum(eValleMatch[1]);
+
+    // Caso de Tarifa Plana (precio único 24h)
+    if (result.energyPunta === null && result.energyLlano === null && result.energyValle === null) {
+        let singlePrice = null;
+        const singlePatterns = [
+            /(?:T[eé]rmino\s*variable|T[eé]rmino\s*de\s*energ[ií]a|Energ[ií]a|Precio\s*único)[^\d\n]*?[:=\s]+([\d.,]+)\s*€\/kwh/i,
+            /([\d.,]+)\s*€\/kwh/i
+        ];
+        for (let rx of singlePatterns) {
+            const m = cleanText.match(rx);
+            if (m && m[1]) { singlePrice = parseNum(m[1]); break; }
+        }
+
+        if (singlePrice !== null) {
+            result.energyPunta = singlePrice;
+            result.energyLlano = singlePrice;
+            result.energyValle = singlePrice;
+        }
+    }
+
+    // 4. BONO SOCIAL Y MÁRGENES
+    if (/No\s+se\s+facturar[aá][^\n]*Bono\s*Social/i.test(cleanText) ||
+        /Bono\s*Social[^\n]*incluido/i.test(cleanText)) {
+        result.bonoSocialDaily = 0.00;
+    } else {
+        const bonoDayMatch = cleanText.match(/bono\s*social[^\n\d]*?([\d.,]+)\s*€\/d[ií]a/i)
+                          || cleanText.match(/([\d.,]+)\s*€\/d[ií]a/i);
+        const bonoCupsMatch = cleanText.match(/bono\s*social[^\n\d]*[a-z\s]*?([\d.,]+)\s*€\/(?:CUPS|a[ñn]o)/i);
+        const bonoMonthMatch = cleanText.match(/bono\s*social[^\n\d]*[a-z\s]*?([\d.,]+)\s*€\/mes/i);
+
+        if (bonoDayMatch && bonoDayMatch[1]) {
+            result.bonoSocialDaily = parseNum(bonoDayMatch[1]);
+        } else if (bonoCupsMatch && bonoCupsMatch[1]) {
+            const bYear = parseNum(bonoCupsMatch[1]);
+            if (bYear !== null) result.bonoSocialDaily = parseFloat((bYear / 365).toFixed(4));
+        } else if (bonoMonthMatch && bonoMonthMatch[1]) {
+            const bMonth = parseNum(bonoMonthMatch[1]);
+            if (bMonth !== null) result.bonoSocialDaily = parseFloat((bMonth / 30).toFixed(4));
+        }
+    }
+
+    return result;
+}
 
         // Listeners del panel importador CNMC
         document.getElementById('cnmcClearBtn')?.addEventListener('click', () => {
@@ -7203,7 +7259,8 @@ async function ejecutarAnalisisOfertasIA() {
     // 3. CÁLCULO DE LAS TARIFAS DEL MERCADO LIBRE VÁLIDAS
     const tarifasMercadoLibre = window.tariffProfiles
         .map((prof, idx) => ({ prof, idx }))
-        .filter(({ prof }) => {
+         .filter(({ prof }) => {
+            if (prof.enabled === false) return false;
             const tieneEnergia = (parseFloat(prof.pricePunta) > 0) || 
                                  (parseFloat(prof.priceLlano) > 0) || 
                                  (parseFloat(prof.priceValle) > 0);
@@ -7349,6 +7406,27 @@ window.currentAvgPrices = {
     official: { p1: 0.15, p2: 0.10, p3: 0.05 }
 };
 window.analyzedDays = 30; // Valor por defecto si no hay CSV
+
+// Tarjeta COSTE TOTAL: se pinta siempre desde el mismo cálculo que la factura
+// comparativa (total factura con margen, ajustes, impuesto eléctrico, alquiler
+// de contador e IVA; energía y potencia netas, ya con sus descuentos), para que
+// el resumen y la comparativa den exactamente lo mismo.
+window.updateCostCard = function(totalFactura, energiaNeta, potenciaNeta, numDays) {
+    const el = document.getElementById('totalCost');
+    if (!el) return;
+    const fmt = (v) => v.toLocaleString('es-ES', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+    const resto = totalFactura - energiaNeta - potenciaNeta;
+    const mediaDia = numDays > 0 ? (totalFactura / numDays) : 0;
+    el.innerHTML = `
+        ${fmt(totalFactura)} €
+        <span class="text-[10px] text-gray-500 block font-normal mt-2 leading-tight text-left space-y-0.5">
+            • Energía (neta): ${fmt(energiaNeta)} €<br>
+            • Potencia (neta): ${fmt(potenciaNeta)} €<br>
+            • Resto (margen, impuestos y alquiler): ${fmt(resto)} €<br>
+            • Media: ${fmt(mediaDia)} €/día
+        </span>
+    `;
+};
 
 window.recalcTime = function() {
     const p1 = parseFloat(document.getElementById('input-time-p1').value) || 0;
@@ -7551,6 +7629,14 @@ function calculateProfileAggregated(prof, kwhP1, kwhP2, kwhP3, numDays, p1Kw, p2
     const grandTotalManualSimulated = actCalc.grandTotal;
     const avgKwhPriceManualSimulated = actCalc.avgKwhPrice;
 
+    // Tarjeta COSTE TOTAL sincronizada con esta misma comparativa
+    window.updateCostCard(
+        (mode === 'pvpc') ? grandTotalPvpcSimulated : grandTotalManualSimulated,
+        (mode === 'pvpc') ? totalCostPvpcNeto : totalCostManualNeto,
+        (mode === 'pvpc') ? totalPowerCostPvpcNeto : totalPowerCostManualNeto,
+        numDays
+    );
+
     // Diferencias
     const diffEnergy = totalCostPvpcNeto - totalCostManualNeto;
     const diffEnergyPct = totalCostManualNeto > 0 ? (diffEnergy / totalCostManualNeto) * 100 : 0;
@@ -7576,7 +7662,7 @@ function calculateProfileAggregated(prof, kwhP1, kwhP2, kwhP3, numDays, p1Kw, p2
     // Otros perfiles
     const otherProfiles = window.tariffProfiles
         .map((prof, idx) => ({ prof, idx }))
-        .filter(item => item.idx !== window.activeProfileIndex)
+        .filter(item => item.idx !== window.activeProfileIndex && item.prof.enabled !== false)
         .map(item => {
             const calc = calculateProfileAggregated(item.prof, manualP1, manualP2, manualP3, numDays, p1Kw, p2Kw);
             return { ...calc, idx: item.idx };
@@ -7713,6 +7799,132 @@ function calculateProfileAggregated(prof, kwhP1, kwhP2, kwhP3, numDays, p1Kw, p2
                 ${bannerText}
             </div>
 
+            <!-- ======================================================== -->
+            <!-- SUBPANELES: RANKINGS RÁPIDOS DE OFERTAS (GLOBAL, ENERGÍA Y POTENCIA) -->
+            <!-- ======================================================== -->
+            ${(() => {
+               const allTariffs = [
+                    {
+                        name: 'PVPC Regulada',
+                        fullName: 'Tarifa PVPC (Regulada)',
+                        total: grandTotalPvpcSimulated,
+                        energy: totalCostPvpcNeto,
+                        power: totalPowerCostPvpcNeto,
+                        isPvpc: true
+                    }
+                ];
+
+                if (activeProf.enabled !== false) {
+                    allTariffs.push({
+                        name: `${activeManualTariffName} (P${window.activeProfileIndex + 1})`,
+                        fullName: `${activeManualTariffName} (Perfil ${window.activeProfileIndex + 1} - Activa)`,
+                        total: grandTotalManualSimulated,
+                        energy: totalCostManualNeto,
+                        power: totalPowerCostManualNeto,
+                        isActive: true
+                    });
+                }
+
+                otherProfiles.forEach(o => {
+                    allTariffs.push({
+                        name: `${o.name} (P${o.idx + 1})`,
+                        fullName: `${o.name} (Perfil ${o.idx + 1})`,
+                        total: o.grandTotal,
+                        energy: o.energyNet,
+                        power: o.powerNet
+                    });
+                });
+
+                const renderRankingCard = (title, icon, keyProp, borderClass, headerBgClass, badgeColor) => {
+                    const sorted = [...allTariffs].sort((a, b) => a[keyProp] - b[keyProp]);
+                    
+                    const rowsHtml = sorted.map((t, idx) => {
+                        const isFirst = idx === 0;
+                        const isLast = idx === sorted.length - 1;
+                        const nextItem = sorted[idx + 1];
+
+                        let diffVsNextText = '';
+                        if (!isLast && nextItem && nextItem[keyProp] > 0) {
+                            const diff = nextItem[keyProp] - t[keyProp];
+                            const pct = (diff / nextItem[keyProp]) * 100;
+                            diffVsNextText = `<span class="text-[9px] font-bold text-emerald-700 bg-emerald-50 px-1 py-0.5 rounded border border-emerald-200">
+                                -${pct.toFixed(1)}% vs sig.
+                            </span>`;
+                        } else if (isLast) {
+                            diffVsNextText = `<span class="text-[9px] font-semibold text-gray-400 bg-gray-100 px-1 py-0.5 rounded">
+                                Mayor coste
+                            </span>`;
+                        }
+
+                        const rankBadge = isFirst
+                            ? `<span class="w-5 h-5 rounded-full bg-emerald-600 text-white text-[10px] font-black flex items-center justify-center shrink-0 shadow-xs">1º</span>`
+                            : `<span class="w-5 h-5 rounded-full bg-gray-200 text-gray-700 text-[10px] font-bold flex items-center justify-center shrink-0">${idx + 1}º</span>`;
+
+                        return `
+                            <div class="p-2.5 rounded-lg border ${isFirst ? 'bg-emerald-50/70 border-emerald-300 ring-1 ring-emerald-400 shadow-xs' : 'bg-white border-gray-200 hover:border-gray-300'} transition-all flex flex-col gap-1.5">
+                                <div class="flex items-center justify-between gap-1.5">
+                                    <div class="flex items-center gap-1.5 min-w-0">
+                                        ${rankBadge}
+                                        <span class="font-black text-xs text-gray-900 truncate" title="${t.fullName}">${t.name}</span>
+                                    </div>
+                                    ${diffVsNextText}
+                                </div>
+                                
+                                <div class="grid grid-cols-3 gap-1 pt-1.5 border-t border-gray-100 text-[10px] font-mono leading-tight">
+                                    <div class="${keyProp === 'total' ? 'font-black text-blue-900 bg-blue-50/80 p-0.5 rounded text-center' : 'text-gray-600 text-center'}">
+                                        <span class="text-[8px] font-bold block uppercase font-sans text-gray-400">Total</span>
+                                        ${t.total.toFixed(2)} €
+                                    </div>
+                                    <div class="${keyProp === 'energy' ? 'font-black text-amber-900 bg-amber-50/80 p-0.5 rounded text-center' : 'text-gray-600 text-center'}">
+                                        <span class="text-[8px] font-bold block uppercase font-sans text-gray-400">Energía</span>
+                                        ${t.energy.toFixed(2)} €
+                                    </div>
+                                    <div class="${keyProp === 'power' ? 'font-black text-indigo-900 bg-indigo-50/80 p-0.5 rounded text-center' : 'text-gray-600 text-center'}">
+                                        <span class="text-[8px] font-bold block uppercase font-sans text-gray-400">Potencia</span>
+                                        ${t.power.toFixed(2)} €
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+
+                    return `
+                        <div class="bg-gray-50/70 rounded-xl border ${borderClass} p-3.5 flex flex-col shadow-xs">
+                            <div class="flex items-center justify-between pb-2 mb-2.5 border-b border-gray-200">
+                                <h6 class="text-xs font-black uppercase tracking-wider text-gray-800 flex items-center gap-1.5">
+                                    <span>${icon}</span>
+                                    <span>${title}</span>
+                                </h6>
+                                <span class="text-[9px] font-extrabold uppercase px-1.5 py-0.5 rounded-full ${headerBgClass} ${badgeColor}">
+                                    Menor a Mayor
+                                </span>
+                            </div>
+                            <div class="space-y-2 flex-1">
+                                ${rowsHtml}
+                            </div>
+                        </div>
+                    `;
+                };
+
+                return `
+                    <div class="mt-4 pt-3 border-t border-gray-200">
+                        <div class="mb-3">
+                            <h5 class="text-xs sm:text-sm font-black text-gray-800 uppercase tracking-wide flex items-center gap-1.5">
+                                <span>🏅 Clasificación Rápida de Opciones</span>
+                                <span class="text-[9px] font-bold text-gray-500 normal-case">(PVPC + 6 Tarifas Manuales)</span>
+                            </h5>
+                        </div>
+                        <div class="grid grid-cols-1 lg:grid-cols-3 gap-3.5">
+                            ${renderRankingCard('1. Factura Global', '🏆', 'total', 'border-blue-200', 'bg-blue-100', 'text-blue-900')}
+                            ${renderRankingCard('2. Coste Energía', '⚡', 'energy', 'border-amber-200', 'bg-amber-100', 'text-amber-900')}
+                            ${renderRankingCard('3. Coste Potencia', '🔌', 'power', 'border-indigo-200', 'bg-indigo-100', 'text-indigo-900')}
+                        </div>
+                    </div>
+                `;
+            })()}
+
+            <!-- CONTENEDOR DEL INFORME AUDITORÍA DE IA -->
+
             <!-- CONTENEDOR DEL INFORME AUDITORÍA DE IA -->
             <div id="aiOfferAnalysisContainer" class="hidden mt-4 p-4 bg-gradient-to-br from-purple-50/90 via-indigo-50/80 to-blue-50/90 border-2 border-purple-300 rounded-xl shadow-sm text-xs space-y-3">
                 <div class="flex justify-between items-center border-b border-purple-200/80 pb-2">
@@ -7734,6 +7946,289 @@ function calculateProfileAggregated(prof, kwhP1, kwhP2, kwhP3, numDays, p1Kw, p2
 
 
     </script>
+<!-- ============================================================ -->
+<!-- CAPA UX (INDEXADA3): navegación rápida, guía de inicio en 3  -->
+<!-- pasos y modo simple/completo. Solo presentación: no cambia   -->
+<!-- ningún cálculo ni elimina ninguna opción de INDEXADA.HTML.   -->
+<!-- ============================================================ -->
+<style>
+  html { scroll-behavior: smooth; }
+  #todayPricesPanel, #cluster-config, #resultsSection, #comparisonBox,
+  #cluster-charts, #seccion-tarifa, #seccion-patron, #seccion-vehiculo {
+    scroll-margin-top: 92px;
+  }
+  #uxNav {
+    position: sticky; top: 0; z-index: 40;
+    background: rgba(255,255,255,.96); backdrop-filter: blur(6px);
+    border: 1px solid #dbeafe; border-radius: 14px;
+    box-shadow: 0 4px 18px rgba(30,64,175,.10);
+    padding: 8px; margin-bottom: 16px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  #uxNavLinks {
+    display: flex; gap: 4px; overflow-x: auto; flex: 1 1 auto;
+    scrollbar-width: none; -webkit-overflow-scrolling: touch;
+  }
+  #uxNavLinks::-webkit-scrollbar { display: none; }
+  .ux-nav-link {
+    white-space: nowrap; font-size: 12.5px; font-weight: 700;
+    color: #334155; background: #f1f5f9; border: 1px solid #e2e8f0;
+    padding: 7px 11px; border-radius: 999px; cursor: pointer;
+  }
+  .ux-nav-link:hover { background: #dbeafe; color: #1e3a8a; }
+  .ux-nav-link.ux-active { background: #2563eb; border-color: #2563eb; color: #fff; }
+  #uxModeBtn, #uxGuideBtn {
+    white-space: nowrap; font-size: 12.5px; font-weight: 800;
+    padding: 7px 11px; border-radius: 999px; cursor: pointer;
+  }
+  #uxModeBtn { background: #fef3c7; border: 1px solid #f59e0b; color: #92400e; }
+  #uxModeBtn:hover { background: #fde68a; }
+  #uxGuideBtn { background: #fff; border: 1px solid #cbd5e1; color: #475569; }
+  #uxGuideBtn:hover { background: #f1f5f9; }
+  .ux-nav-link:focus-visible, #uxModeBtn:focus-visible,
+  #uxGuideBtn:focus-visible, #uxTopBtn:focus-visible,
+  .ux-step button:focus-visible, #uxGuideClose:focus-visible {
+    outline: 3px solid #93c5fd; outline-offset: 2px;
+  }
+  #uxGuide {
+    background: linear-gradient(135deg, #eff6ff, #ecfdf5);
+    border: 1px solid #bfdbfe; border-radius: 16px;
+    padding: 16px; margin-bottom: 20px; position: relative;
+  }
+  #uxGuide h2 { font-size: 15px; font-weight: 800; color: #1e3a8a; margin-bottom: 4px; }
+  #uxGuide p.ux-guide-sub { font-size: 12.5px; color: #475569; margin-bottom: 12px; }
+  .ux-steps { display: grid; grid-template-columns: 1fr; gap: 10px; }
+  @media (min-width: 768px) { .ux-steps { grid-template-columns: repeat(3, 1fr); } }
+  .ux-step {
+    background: #fff; border: 1px solid #dbeafe; border-radius: 12px; padding: 12px;
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .ux-step .ux-step-num {
+    width: 26px; height: 26px; border-radius: 999px; background: #2563eb; color: #fff;
+    font-weight: 800; font-size: 13px; display: flex; align-items: center; justify-content: center;
+  }
+  .ux-step h3 { font-size: 13.5px; font-weight: 800; color: #0f172a; }
+  .ux-step p { font-size: 12px; color: #64748b; line-height: 1.45; flex: 1; }
+  .ux-step button {
+    align-self: flex-start; background: #2563eb; color: #fff; font-weight: 700;
+    font-size: 12.5px; padding: 7px 12px; border-radius: 8px; cursor: pointer; border: none;
+  }
+  .ux-step button:hover { background: #1d4ed8; }
+  #uxGuideClose {
+    position: absolute; top: 10px; right: 10px; width: 28px; height: 28px;
+    border-radius: 999px; border: 1px solid #cbd5e1; background: #fff;
+    color: #64748b; font-weight: 800; cursor: pointer; line-height: 1;
+  }
+  #uxGuideClose:hover { background: #f1f5f9; color: #0f172a; }
+  #uxTopBtn {
+    position: fixed; right: 16px; bottom: 16px; z-index: 45;
+    width: 44px; height: 44px; border-radius: 999px; border: none;
+    background: #2563eb; color: #fff; font-size: 18px; font-weight: 800;
+    box-shadow: 0 6px 20px rgba(37,99,235,.35); cursor: pointer;
+    opacity: 0; pointer-events: none; transition: opacity .2s ease;
+  }
+  #uxTopBtn.ux-show { opacity: 1; pointer-events: auto; }
+  #uxTopBtn:hover { background: #1d4ed8; }
+  /* Modo simple: oculta lo avanzado, sin eliminarlo */
+  body.ux-simple .ux-advanced { display: none !important; }
+  @media (max-width: 640px) {
+    #uxNav { padding: 6px; }
+    .ux-nav-link, #uxModeBtn, #uxGuideBtn { font-size: 11.5px; padding: 6px 9px; }
+    #todayPricesPanel, #cluster-config, #resultsSection, #comparisonBox,
+    #cluster-charts, #seccion-tarifa, #seccion-patron, #seccion-vehiculo {
+      scroll-margin-top: 80px;
+    }
+  }
+</style>
+<script>
+(function () {
+  'use strict';
+
+  // --- Ids estables para secciones que no los tenían (solo anclas) ---
+  var rateMode = document.getElementById('rateMode');
+  if (rateMode) {
+    var tarifaPanel = rateMode.closest('.grid');
+    if (tarifaPanel && !tarifaPanel.id) tarifaPanel.id = 'seccion-tarifa';
+  }
+  var bodyPattern = document.getElementById('body-pattern');
+  if (bodyPattern && bodyPattern.parentElement && !bodyPattern.parentElement.id) {
+    bodyPattern.parentElement.id = 'seccion-patron';
+  }
+  var bodyEv = document.getElementById('body-ev-summary');
+  if (bodyEv && bodyEv.parentElement && !bodyEv.parentElement.id) {
+    bodyEv.parentElement.id = 'seccion-vehiculo';
+  }
+
+  // --- Marcar secciones avanzadas para el modo simple (se ocultan, no se borran) ---
+  ['todayPricesPanel', 'cluster-charts', 'seccion-vehiculo'].forEach(function (id) {
+    var el = document.getElementById(id);
+    if (el) el.classList.add('ux-advanced');
+  });
+  // En el patrón de consumo se mantiene visible la comparativa de facturas
+  if (bodyPattern) {
+    Array.prototype.forEach.call(bodyPattern.children, function (child) {
+      if (!child.querySelector || !child.querySelector('#comparisonBox')) {
+        if (child.id !== 'comparisonBox') child.classList.add('ux-advanced');
+      }
+    });
+  }
+  // Ajustes de detección de vehículo (umbrales) dentro del panel de tarifa
+  ['thresholdInput', 'subtractInput', 'dailyEvThresholdInput'].forEach(function (id) {
+    var input = document.getElementById(id);
+    if (input && input.parentElement) input.parentElement.classList.add('ux-advanced');
+  });
+
+  function goTo(id) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    // Si la sección está en resultados aún sin cargar, avisar con la guía
+    el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  function goToDatadis() {
+    goTo('cluster-config');
+    if (typeof window.switchTab === 'function') {
+      try { window.switchTab('cluster-config', 'tab-datadis'); } catch (e) { /* sin pestañas: solo scroll */ }
+    }
+  }
+
+  // --- Barra de navegación rápida + interruptor de modo ---
+  var container = document.querySelector('.container');
+  if (!container) return;
+
+  var nav = document.createElement('nav');
+  nav.id = 'uxNav';
+  nav.setAttribute('aria-label', 'Navegación rápida por secciones');
+  nav.innerHTML =
+    '<div id="uxNavLinks">' +
+      '<button type="button" class="ux-nav-link" data-ux-target="cluster-config">1 · Cargar datos</button>' +
+      '<button type="button" class="ux-nav-link" data-ux-target="seccion-tarifa">2 · Tu tarifa</button>' +
+      '<button type="button" class="ux-nav-link" data-ux-target="resultsSection">Resultados</button>' +
+      '<button type="button" class="ux-nav-link" data-ux-target="comparisonBox">Comparativa de facturas</button>' +
+      '<button type="button" class="ux-nav-link ux-advanced" data-ux-target="cluster-charts">Calendario y gráficas</button>' +
+      '<button type="button" class="ux-nav-link ux-advanced" data-ux-target="seccion-vehiculo">Vehículo</button>' +
+      '<button type="button" class="ux-nav-link ux-advanced" data-ux-target="todayPricesPanel">Precios de hoy</button>' +
+    '</div>' +
+    '<button type="button" id="uxGuideBtn" title="Mostrar la guía de inicio en 3 pasos">Guía</button>' +
+    '<button type="button" id="uxModeBtn" title="Alternar entre ver solo lo esencial o todas las opciones"></button>';
+
+  // --- Guía de inicio en 3 pasos ---
+  var guide = document.createElement('section');
+  guide.id = 'uxGuide';
+  guide.setAttribute('aria-label', 'Guía de inicio en 3 pasos');
+  guide.innerHTML =
+    '<button type="button" id="uxGuideClose" aria-label="Cerrar la guía" title="Cerrar la guía">×</button>' +
+    '<h2>Empieza en 3 pasos</h2>' +
+    '<p class="ux-guide-sub">Todo se calcula en tu navegador: tus datos no salen de este dispositivo.</p>' +
+    '<div class="ux-steps">' +
+      '<div class="ux-step"><span class="ux-step-num">1</span>' +
+        '<h3>Carga tus datos</h3>' +
+        '<p>Descarga tus lecturas desde Datadis con tu usuario, o sube el CSV de tu distribuidora. Si pones el rango de fechas de tu factura, se calcula con los días comprendidos entre ambas lecturas.</p>' +
+        '<button type="button" id="uxStep1">Ir a cargar datos</button></div>' +
+      '<div class="ux-step"><span class="ux-step-num">2</span>' +
+        '<h3>Ajusta tu tarifa</h3>' +
+        '<p>Elige PVPC o tarifa manual por tramos y revisa precios y potencias contratadas en la configuración.</p>' +
+        '<button type="button" id="uxStep2">Ir a tu tarifa</button></div>' +
+      '<div class="ux-step"><span class="ux-step-num">3</span>' +
+        '<h3>Compara tu factura</h3>' +
+        '<p>Al cargar los datos verás el resumen y la comparativa completa de facturas: energía, potencia, impuestos y total a pagar.</p>' +
+        '<button type="button" id="uxStep3">Ver la comparativa</button></div>' +
+    '</div>';
+
+  var header = container.querySelector('header');
+  if (header && header.nextSibling) {
+    container.insertBefore(nav, header.nextSibling);
+    container.insertBefore(guide, nav.nextSibling);
+  } else {
+    container.insertBefore(guide, container.firstChild);
+    container.insertBefore(nav, container.firstChild);
+  }
+
+  // --- Botón volver arriba ---
+  var topBtn = document.createElement('button');
+  topBtn.type = 'button';
+  topBtn.id = 'uxTopBtn';
+  topBtn.textContent = '↑';
+  topBtn.title = 'Volver arriba';
+  topBtn.setAttribute('aria-label', 'Volver arriba');
+  document.body.appendChild(topBtn);
+  topBtn.addEventListener('click', function () {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+  window.addEventListener('scroll', function () {
+    topBtn.classList.toggle('ux-show', window.scrollY > 600);
+  }, { passive: true });
+
+  // --- Navegación ---
+  nav.querySelectorAll('.ux-nav-link').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var target = btn.getAttribute('data-ux-target');
+      if (target === 'cluster-config') { goToDatadis(); return; }
+      goTo(target);
+    });
+  });
+  document.getElementById('uxStep1').addEventListener('click', goToDatadis);
+  document.getElementById('uxStep2').addEventListener('click', function () { goTo('seccion-tarifa'); });
+  document.getElementById('uxStep3').addEventListener('click', function () { goTo('comparisonBox'); });
+
+  // Resaltar la sección visible en la barra
+  if ('IntersectionObserver' in window) {
+    var linksByTarget = {};
+    nav.querySelectorAll('.ux-nav-link').forEach(function (btn) {
+      linksByTarget[btn.getAttribute('data-ux-target')] = btn;
+    });
+    var observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          nav.querySelectorAll('.ux-nav-link.ux-active').forEach(function (b) {
+            b.classList.remove('ux-active');
+          });
+          var btn = linksByTarget[entry.target.id];
+          if (btn) btn.classList.add('ux-active');
+        }
+      });
+    }, { rootMargin: '-90px 0px -60% 0px' });
+    Object.keys(linksByTarget).forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) observer.observe(el);
+    });
+  }
+
+  // --- Guía: cierre recordado ---
+  var GUIDE_KEY = 'indexada3_guia_cerrada';
+  function setGuideVisible(visible) {
+    guide.style.display = visible ? '' : 'none';
+  }
+  try {
+    if (localStorage.getItem(GUIDE_KEY) === '1') setGuideVisible(false);
+  } catch (e) { /* localStorage no disponible: la guía se muestra */ }
+  document.getElementById('uxGuideClose').addEventListener('click', function () {
+    setGuideVisible(false);
+    try { localStorage.setItem(GUIDE_KEY, '1'); } catch (e) { /* sin persistencia */ }
+  });
+  document.getElementById('uxGuideBtn').addEventListener('click', function () {
+    setGuideVisible(true);
+    try { localStorage.removeItem(GUIDE_KEY); } catch (e) { /* sin persistencia */ }
+    guide.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+
+  // --- Modo simple / completo (por defecto completo, como hasta ahora) ---
+  var MODE_KEY = 'indexada3_modo';
+  var modeBtn = document.getElementById('uxModeBtn');
+  function applyMode(simple) {
+    document.body.classList.toggle('ux-simple', simple);
+    modeBtn.textContent = simple ? 'Modo simple · ver todo' : 'Modo completo · simplificar';
+    modeBtn.setAttribute('aria-pressed', simple ? 'true' : 'false');
+  }
+  var savedMode = null;
+  try { savedMode = localStorage.getItem(MODE_KEY); } catch (e) { /* sin persistencia */ }
+  applyMode(savedMode === 'simple');
+  modeBtn.addEventListener('click', function () {
+    var simple = !document.body.classList.contains('ux-simple');
+    applyMode(simple);
+    try { localStorage.setItem(MODE_KEY, simple ? 'simple' : 'completo'); } catch (e) { /* sin persistencia */ }
+  });
+})();
+</script>
 </body>
 </html>
                             
